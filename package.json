@@ -1,0 +1,39 @@
+{
+  "name": "amrapali-jewels-jaipur",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Amrapali Jewels Jaipur — Luxury Heritage Jewellery E-Commerce & Interactive 3D Inspection Studio",
+  "scripts": {
+    "dev": "tsx server.ts",
+    "start": "tsx server.ts --prod",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "copy-draco": "node scripts/copy-draco.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "@vis.gl/react-google-maps": "^1.5.2",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "firebase": "^11.6.0",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "three": "^0.176.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.5",
+    "@types/express": "^5.0.1",
+    "@types/node": "^22.15.3",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@types/three": "^0.176.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "tailwindcss": "^4.1.5",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}

@@ -1,0 +1,93 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidShortString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Owner-isolated patron delivery & contact profile
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly([
+          'fullName', 'email', 'phone', 'addressLine1', 'city', 'state', 'pincode', 'updatedAt'
+        ])
+        && isValidShortString(request.resource.data.fullName, 2, 120)
+        && isValidShortString(request.resource.data.phone, 8, 24)
+        && isValidShortString(request.resource.data.addressLine1, 5, 240)
+        && isValidShortString(request.resource.data.city, 2, 80)
+        && isValidShortString(request.resource.data.state, 2, 80)
+        && request.resource.data.pincode is string
+        && request.resource.data.pincode.matches('^[1-9][0-9]{5}$');
+      allow delete: if false;
+    }
+
+    // Owner-isolated insured jewellery orders
+    match /orders/{orderId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'Confirmed'
+        && request.resource.data.items is list
+        && request.resource.data.items.size() >= 1
+        && request.resource.data.items.size() <= 25
+        && request.resource.data.subtotal is number
+        && request.resource.data.subtotal > 0
+        && request.resource.data.shippingFee is number
+        && request.resource.data.shippingFee >= 0
+        && request.resource.data.totalAmount is number
+        && request.resource.data.totalAmount == request.resource.data.subtotal + request.resource.data.shippingFee
+        && request.resource.data.shippingMethod in ['armored-courier', 'air-vault', 'jaipur-salon']
+        && request.resource.data.paymentMethod in ['Card Escrow', 'RTGS / Wire', 'Verified COD']
+        && request.resource.data.deliveryAddress is map
+        && isValidShortString(request.resource.data.deliveryAddress.fullName, 2, 120)
+        && isValidShortString(request.resource.data.deliveryAddress.phone, 8, 24);
+
+      // Patrons may only cancel their own order prior to Insured Transit dispatch
+      allow update: if isSignedIn()
+        && resource.data.userId == request.auth.uid
+        && resource.data.status in ['Confirmed', 'BIS Hallmark QA']
+        && request.resource.data.status == 'Cancelled'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'cancelledAt', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // Owner-isolated private showroom bridal & bespoke consultations
+    match /consultations/{consultationId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'Requested'
+        && isValidShortString(request.resource.data.patronName, 2, 120)
+        && isValidShortString(request.resource.data.phone, 8, 24)
+        && isValidShortString(request.resource.data.preferredDate, 8, 20)
+        && isValidShortString(request.resource.data.timeSlot, 4, 40)
+        && request.resource.data.interest in [
+          'Bridal Trousseau', 'Kundan Polki', 'Meenakari', 'Jadau', 'Bespoke Heirloom'
+        ]
+        && request.resource.data.guestCount is int
+        && request.resource.data.guestCount >= 1
+        && request.resource.data.guestCount <= 8;
+
+      allow update: if isSignedIn()
+        && resource.data.userId == request.auth.uid
+        && resource.data.status == 'Requested'
+        && request.resource.data.status == 'Cancelled'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if false;
+    }
+  }
+}

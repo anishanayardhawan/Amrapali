@@ -1,0 +1,46 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+
+@theme {
+  --color-burgundy: #2B0912;
+  --color-oxblood: #1B050B;
+  --color-wine: #3B0E1A;
+  --color-ivory: #FAF5EE;
+  --color-champagne: #DECDB8;
+  --color-gold-antique: #B88832;
+  --color-gold-bright: #D4A64A;
+  --color-emerald-jaipur: #14452F;
+
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-burgundy);
+    color: var(--text-ivory);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Subtle custom horizontal scrollbar for the celebrity lookbook */
+.lookbook-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+.lookbook-scroll::-webkit-scrollbar-track {
+  background: #1B050B;
+}
+.lookbook-scroll::-webkit-scrollbar-thumb {
+  background: rgba(212, 166, 74, 0.45);
+}

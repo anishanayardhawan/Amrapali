@@ -1,0 +1,18 @@
+:root {
+  --bg-burgundy: #2B0912;
+  --bg-oxblood: #1B050B;
+  --bg-wine: #3B0E1A;
+  --bg-wine-elevated: #491221;
+
+  --text-ivory: #FAF5EE;
+  --text-champagne: #DECDB8;
+  --text-muted-rose: #B59E8C;
+
+  --gold-antique: #B88832;
+  --gold-bright: #D4A64A;
+  --emerald-jaipur: #14452F;
+  --emerald-bright: #1E6B48;
+
+  --border-hairline: rgba(212, 166, 74, 0.22);
+  --border-gold: rgba(212, 166, 74, 0.45);
+}
